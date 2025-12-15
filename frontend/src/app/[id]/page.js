@@ -18,28 +18,42 @@ function TopPage() {
   const { id } = useParams()
 
   useEffect(()=>{
-    localStorage.setItem("userID", id)
-
-  },[
-    id
-  ])
+    if (!id) return;
+    localStorage.setItem("userID", id);
+  }, [id])
+  
   const [products, setProducts] = useState([]);
-  useEffect(()=>{
+
+  //  Task A: loading + error
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+
+  useEffect(() => {
+    if (!id) return; 
     getUserData(id)
   },[])
 
-  const getUserData = (id)=>{
+  const getUserData = (id) => {
+    setLoading(true)
+    setError("");
+
     let config = {
       method: 'get',
       url: `${baseurl}/api/user-products/${id}`,
     };
+
     axios(config)
         .then(async (response) => {
 
           setProducts(response.data.products)
         })
-        .catch((err)=>{
-
+       .catch(() => {
+        setProducts([]);
+        setError("Error loading products. Please check API URL and try again.");
+      })
+      .finally(() => {
+        setLoading(false);
         })
   }
 
@@ -95,8 +109,24 @@ function TopPage() {
             <div className="list-title">
               全ての商品
             </div>
-            <div className="contain">
-              {products.map((item, index)=>(
+          <div className="contain">
+            
+             {/*Task A: loading / error / empty */}
+            {loading && <p style={{ color: "#000" }}>Loading...</p>}
+
+            {!loading && error && (
+              <p role="alert" style={{ color: "#000" }}>
+                {error}
+              </p>
+            )}
+
+            {!loading && !error && products.length === 0 && (
+              <p style={{ color: "#000" }}>No items found.</p>
+            )}
+
+            {!loading &&
+              !error &&
+              products.map((item, index)=>(
                   <div className="list-item" key={index}>
                     <div className="list-item-thumb">
                       <img src={item.image} alt=""/>
